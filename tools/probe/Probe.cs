@@ -24,7 +24,8 @@ namespace LazyCosProbe
     ///     throwaway save, land, spawn a Masked copying the local player, die, then quit.
     ///   otherwise (a two-copy LAN run driven by the Modpack Builder smoke test): only watches and records, and on the host
     ///     spawns a Masked copying the other player once landed.
-    ///   --lzc-floor=MB: quit if the PC's free commit drops below this (default 2000).</summary>
+    ///   --lzc-floor=MB: quit if the PC's free commit drops below this (default 2000).
+    ///   --lzc-maxtime=S: give up this many seconds after the process started (default 600 solo, 1500 watching).</summary>
     [BepInPlugin("lzc.probe", "Lazy Cosmetics probe", "1.0.0")]
     [BepInDependency("me.swipez.melonloader.morecompany")]
     public class Probe : BaseUnityPlugin
@@ -32,6 +33,7 @@ namespace LazyCosProbe
         static readonly string[] Args = Environment.GetCommandLineArgs();
         static bool Solo => Args.Contains("--lzc-solo");
         static bool LanHost => Args.Contains("--mb-lan-host");
+        static double MaxTime => Args.Where(a => a.StartsWith("--lzc-maxtime=")).Select(a => double.Parse(a.Substring(14), CultureInfo.InvariantCulture)).DefaultIfEmpty(Solo ? 600 : 1500).First();
         static double Floor => Args.Where(a => a.StartsWith("--lzc-floor=")).Select(a => double.Parse(a.Substring(12), CultureInfo.InvariantCulture)).DefaultIfEmpty(2000).First();
         static readonly StringBuilder notes = new StringBuilder();
         static string OutFile => Path.Combine(Paths.BepInExRootPath, "lzc-probe.txt");
@@ -118,7 +120,7 @@ namespace LazyCosProbe
             void Update()
             {
                 if (lowMemory && !quitting) Finish("STOPPED: low memory");
-                if (Since() > (Solo ? 600 : 1500) && !quitting) Finish("GAVE UP (time)");
+                if (Since() > MaxTime && !quitting) Finish("GAVE UP (time)");
             }
 
             IEnumerator ReachMenu()
