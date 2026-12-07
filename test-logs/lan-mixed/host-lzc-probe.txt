@@ -1,0 +1,19 @@
+ENDED (game closed)
+peak commit 5535 MB | lowest free commit on the PC 6409 MB
+probe awake at 18.7 s after the process started
+main menu reached at 37.1 s after the process started
+MoreCompany Awake took 415 ms
+MoreCompany Awake took 415 ms
+MoreCompany Awake took 415 ms
+MoreCompany Awake took 415 ms
+LazyCosmetics Awake took 37 ms
+LazyCosmetics Awake took 37 ms
+LazyCosmetics Awake took 37 ms
+MARK   40.1 s  main menu                    commit 3824 MB | working set 1910 MB | Unity allocated 727 MB | textures 654 MB | bundles open 11 | cosmetics listed 61, with a model in memory 21
+MARK   98.9 s  in orbit, both players       commit 4921 MB | working set 3089 MB | Unity allocated 997 MB | textures 1231 MB | bundles open 11 | cosmetics listed 61, with a model in memory 24
+PASS in orbit: other player 1 shows their 3 cosmetics (sluka.scrapbaby2, sluka.jevilcollar, sluka.knife): 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+MARK  144.4 s  landed                       commit 5298 MB | working set 3320 MB | Unity allocated 1127 MB | textures 1329 MB | bundles open 11 | cosmetics listed 61, with a model in memory 30
+PASS on the moon: other player 1 shows their 3 cosmetics (sluka.scrapbaby2, sluka.jevilcollar, sluka.knife): 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+PASS Masked copying player 1: 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+PASS dead body of player 1 wears their 3 cosmetics: 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+MARK  195.2 s  after a death                commit 5487 MB | working set 3509 MB | Unity allocated 1157 MB | textures 1329 MB | bundles open 11 | cosmetics listed 61, with a model in memory 30

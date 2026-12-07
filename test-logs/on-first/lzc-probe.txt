@@ -1,0 +1,25 @@
+DONE
+peak commit 5292 MB | lowest free commit on the PC 11268 MB
+probe awake at 23.3 s after the process started
+main menu reached at 44.1 s after the process started
+MoreCompany Awake took 486 ms
+MoreCompany Awake took 486 ms
+MoreCompany Awake took 486 ms
+MoreCompany Awake took 486 ms
+LazyCosmetics Awake took 1885 ms
+LazyCosmetics Awake took 1885 ms
+LazyCosmetics Awake took 1885 ms
+MARK   59.1 s  main menu, settled           commit 3743 MB | working set 1775 MB | Unity allocated 727 MB | textures 654 MB | bundles open 11 | cosmetics listed 61, with a model in memory 21
+opened the cosmetics screen in 171 ms
+PASS menu preview wears the saved selection (sluka.scrapbaby2, sluka.jevilcollar, sluka.knife): 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+MARK   62.3 s  cosmetics screen open        commit 3815 MB | working set 1805 MB | Unity allocated 735 MB | textures 691 MB | bundles open 11 | cosmetics listed 61, with a model in memory 24
+PASS tried on 10 cosmetics: sluka.culo 23 ms; Sluka.brella 18 ms; Sluka.broly 25 ms; Sluka.cat 14 ms; Sluka.Dedede 18 ms; Sluka.dimentio 18 ms; sluka.dimentiovest 20 ms; Sluka.fire 16 ms; Sluka.FLUDD 16 ms; sluka.freddy 33 ms
+MARK   73.8 s  menu after trying on 10      commit 3881 MB | working set 1837 MB | Unity allocated 743 MB | textures 734 MB | bundles open 11 | cosmetics listed 61, with a model in memory 34
+MARK   94.8 s  in orbit                     commit 4922 MB | working set 2225 MB | Unity allocated 992 MB | textures 1231 MB | bundles open 11 | cosmetics listed 61, with a model in memory 24
+MoreCompany's list for the local player: sluka.scrapbaby2, sluka.jevilcollar, sluka.knife
+PASS local player wears the selection (hidden to themself): 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, off), sluka.jevilcollar (model, 1 renderers, off), sluka.knife (model, 2 renderers, off)
+MARK  134.0 s  landed on 41 Experimentation commit 5151 MB | working set 2378 MB | Unity allocated 1110 MB | textures 1254 MB | bundles open 11 | cosmetics listed 61, with a model in memory 24
+PASS Masked copying player 0: 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+PASS dead body wears the selection: 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+MARK  141.6 s  after the body and Masked    commit 5192 MB | working set 2395 MB | Unity allocated 1124 MB | textures 1254 MB | bundles open 11 | cosmetics listed 61, with a model in memory 24
+MARK  141.7 s  end                          commit 5192 MB | working set 2395 MB | Unity allocated 1124 MB | textures 1254 MB | bundles open 11 | cosmetics listed 61, with a model in memory 24

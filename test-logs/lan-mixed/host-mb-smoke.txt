@@ -1,0 +1,93 @@
+DONE
+1 exceptions, 2 errors
+0 error(s) logged before the smoke test loaded (read from LogOutput.log)
+
+   14.3 s  OK   reached the main menu (LAN mode)
+   14.3 s  OK   Steam is off (LAN mode)
+   35.9 s  OK   hosting a LAN lobby on 127.0.0.1, in the ship
+   67.2 s  OK   the client joined (players connected: 2)
+  113.5 s  OK   landed on 41 Experimentation (interior built: True)
+  153.6 s  OK   found a scrap item to collect: Yield sign
+  158.6 s  OK   picked up Yield sign
+  165.6 s  OK   dropped Yield sign in the ship (in ship: True)
+  225.6 s  OK   pulled the lever: ship took off, back in orbit
+  240.6 s  OK   both players alive in orbit (host's view)
+  242.7 s  OK   the client left
+
+--- facts ---
+FACT game_version = 10031
+FACT orbit.unspawned_nested_network_objects = 
+FACT host_orbit.network_prefabs = 288 (config hash now 12042637689855465252, cached none)
+FACT orbit_start.moon = 41 Experimentation
+FACT orbit_start.seed = 69049346
+FACT orbit_start.players = 2
+FACT orbit_start.scrap_on_moon = 0
+FACT orbit_start.scrap_on_moon_value = 0
+FACT orbit_start.scrap_in_ship = 0
+FACT orbit_start.items_total = 2
+FACT orbit_start.item_names = clipboard x1, Sticky note x1
+FACT orbit_start.enemies = 0
+FACT orbit_start.credits = 60
+FACT orbit_start.weather = None
+FACT orbit_start.quota = 130 (fulfilled 0, days left 3)
+FACT orbit_start.ship = landed False, in orbit True, leaving False
+FACT orbit_start.doors = 0 doors, 0 locked, 0 open
+FACT orbit_start.facility_power = (no breaker)
+FACT landed.moon = 41 Experimentation
+FACT landed.seed = 83494385
+FACT landed.players = 2
+FACT landed.scrap_on_moon = 20
+FACT landed.scrap_on_moon_value = 643
+FACT landed.scrap_in_ship = 0
+FACT landed.items_total = 56
+FACT landed.item_names = Ammo x1, Apparatus x1, Big bolt x1, Body x9, Boombox x1, Bottles x3, Cash register x1, clipboard x1, Flashlight x6, Homemade flashbang x1, Jetpack x1, Key x6, Letter x6, Lockpicker x5, Metal sheet x1, Plastic fish x1, Radar-booster x1, Shovel x1, Sticky note x1, Stun grenade x1, V-type engine x1, Walkie-talkie x2, Weed killer x3, Yield sign x1
+FACT landed.enemies = 1
+FACT landed.credits = 60
+FACT landed.weather = None
+FACT landed.quota = 130 (fulfilled 0, days left 3)
+FACT landed.ship = landed True, in orbit False, leaving False
+FACT landed.doors = 14 doors, 4 locked, 0 open
+FACT landed.facility_power = True
+FACT collect.item = Yield sign
+FACT collect.value = 31
+FACT collect.held_by_host = True
+FACT collect.in_ship = True
+FACT before_leaving.moon = 41 Experimentation
+FACT before_leaving.seed = 83494385
+FACT before_leaving.players = 2
+FACT before_leaving.scrap_on_moon = 20
+FACT before_leaving.scrap_on_moon_value = 617
+FACT before_leaving.scrap_in_ship = 1
+FACT before_leaving.items_total = 57
+FACT before_leaving.item_names = Ammo x1, Apparatus x1, Big bolt x1, Body x10, Boombox x1, Bottles x3, Cash register x1, clipboard x1, Flashlight x6, Homemade flashbang x1, Jetpack x1, Key x6, Letter x6, Lockpicker x5, Metal sheet x1, Plastic fish x1, Radar-booster x1, Shovel x1, Sticky note x1, Stun grenade x1, V-type engine x1, Walkie-talkie x2, Weed killer x3, Yield sign x1
+FACT before_leaving.enemies = 1
+FACT before_leaving.credits = 60
+FACT before_leaving.weather = None
+FACT before_leaving.quota = 130 (fulfilled 0, days left 3)
+FACT before_leaving.ship = landed True, in orbit False, leaving False
+FACT before_leaving.doors = 14 doors, 4 locked, 0 open
+FACT before_leaving.facility_power = True
+FACT orbit_end.moon = 41 Experimentation
+FACT orbit_end.seed = 83494385
+FACT orbit_end.players = 2
+FACT orbit_end.scrap_on_moon = 0
+FACT orbit_end.scrap_on_moon_value = 0
+FACT orbit_end.scrap_in_ship = 1
+FACT orbit_end.items_total = 3
+FACT orbit_end.item_names = clipboard x1, Sticky note x1, Yield sign x1
+FACT orbit_end.enemies = 0
+FACT orbit_end.credits = 60
+FACT orbit_end.weather = Eclipsed
+FACT orbit_end.quota = 130 (fulfilled 0, days left 2)
+FACT orbit_end.ship = landed False, in orbit True, leaving False
+FACT orbit_end.doors = 0 doors, 0 locked, 0 open
+FACT orbit_end.facility_power = (no breaker)
+
+--- errors and exceptions ---
+[loading] Error from LethalLevelLoader: Could not match 'globalTimeSpeedMultiplier' field.
+    
+[main menu] Exception: NullReferenceException: Object reference not set to an instance of an object
+    IngamePlayerSettings+<waitToLoadSettings>d__21.MoveNext () (at <aca1e98d6f844d3f85cd22b6f7be2f9b>:IL_0065)
+    UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) (at <c39a522eee05469b8171a6cfeb646c59>:IL_0026)
+[ship leaving] Error: [Netcode-Server Sender=1] [Invalid Destroy][RagdollGrabbableObject(Clone)][NetworkObjectId:349] Destroy a spawned NetworkObject on a non-host client is not valid. Call Destroy or Despawn on the server/host instead.
+    

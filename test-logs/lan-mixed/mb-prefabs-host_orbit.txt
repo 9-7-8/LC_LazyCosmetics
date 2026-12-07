@@ -1,0 +1,288 @@
+25980135 VentEntranceCave
+49314869 candelabra
+51255918 BiggerLungs
+80463842 destructiveCodes
+80602028 Stronger Beacon
+85742492 walkieUpgrade
+90896466 ForestGiant
+113258202 FedoraSuit
+129367788 CaveDwellerEnemy
+132513440 ButlerBees
+153348683 DoublewingedBird
+153725323 Medical Nanobots
+157093853 Bomb
+165354329 MetalSheet
+169349488 Bracken Sample
+178332144 RibcageBone
+181065763 FlashlightItem
+191913935 RubberDucky
+202426003 ClassicPaintingContainer
+210005566 MedKit
+218316246 Ear
+229852873 HandBell
+262145383 Spore Lizard Sample
+274242626 Carbon Kneejoints
+276978119 SteeringWheel
+288960001 Hairbrush
+299647201 ClaySurgeon
+347439963 ExorcLoot
+356651644 Binoculars
+377291513 PlayerHealth
+390886794 Silver Bullets
+400294665 BathroomShowerDoor
+407596008 EfficientEngines
+408777177 LightningRod
+429829681 Dentures
+436137808 ToyTrain
+471591979 LassoMan
+472780805 Centipede
+475937833 ShotgunItem
+484661369 Candy
+486057223 BargainConnections
+516507517 EasterEgg
+518371223 ToyCube
+538285865 Scrap Keeper
+568460665 StopSign
+570495721 ControlPad
+579959996 PlasticCup
+590806901 ChargingBooster
+603300103 BedroomDrawersB
+604577331 Oxygen Canisters
+617338154 FishBowlContainer
+716660581 FancyRing
+735401615 Thumper Sample
+738627960 MaskedPlayerEnemy
+803276749 ScavExtract
+820092154 BBFlashlight
+836821693 SprayPaintItem
+842876279 OldPhone
+854243056 Jetpack Thrusters
+860552555 CompanyCruiserManual
+862166518 strongLegs
+918740636 TeaKettle
+927582704 StorageShelfContainer
+948167977 LungApparatus
+957872028 WalkieTalkie
+961522418 FancyLamp
+968052384 Shower
+1011693577 Tongue
+1055544201 MarketInfluence
+1062544579 OfficeDoor
+1078910897 ReinforcedBoots
+1083656336 Jet Fuel
+1093242804 MagnifyingGlass
+1093560347 Bones
+1104592062 Pager
+1144478515 SofaChairContainer
+1177294914 FlowerSnakeEnemy
+1190488538 SandSpider
+1192602505 JesterEnemy
+1208569611 ButlerEnemy
+1225366653 Bone
+1228559766 nightVision
+1261883438 KnifeItem
+1289276175 Particle Infuser
+1290082603 SignalTranslator
+1291577939 TurretContainer
+1312931849 CadaverGrowthMasterAI
+1324983542 Toothpaste
+1387844539 beekeeper
+1395910455 KiwiNestContainer
+1398893398 BigBolt
+1434649207 SteamValve
+1455339477 BedroomDrawers
+1460674519 exoskeleton
+1467619257 runningShoes
+1473878890 RomanticTableContainer
+1485765361 Hoarding Bug Sample
+1516983066 LethalLevelLoaderNetworkManagerTest
+1519214796 RedLocustHive
+1520713927 MouthDog
+1525346363 ShipCozyLights
+1538715501 Flask
+1545508553 RadMechEnemy
+1557375639 RecordPlayerContainer
+1562055063 FancyGlass
+1565614057 SoccerBall
+1585670844 StunGrenade
+1618412030 EntranceTeleportAManor
+1636750849 FancyDoorMapModelDarkWoodFrame
+1645880361 GoldBar
+1645994684 FancyDresserContainer
+1669872752 PoolTileShortLadderWestSide
+1695918524 EggBeater
+1708429739 FridgeContainer
+1718291447 Smarter Lockpick
+1719037155 Blob
+1721201679 FishTestProp
+1724127744 ElectricChair
+1727953579 TragedyMask
+1740344223 LaserPointer
+1808998928 PufferEnemy
+1813842149 Life Insurance
+1840980479 Disc
+1852030217 Bunker Spider Sample
+1854181908 EggLoot
+1866537482 MedKitMap
+1900020765 TZPChemical
+1909365460 Teddy Bear
+1910674915 EntranceTeleportB
+1933390975 Giant Sapsucker Sample
+1948025525 PoolFloaty
+1957384949 Heart
+1974540975 RedLocustBees
+1998237813 Dustpan
+2023383400 CookieMoldPan
+2030693286 GridCabinetContainer
+2031900359 DeeperPockets
+2100802230 LandingThrusters
+2133670236 Clock
+2153137709 TZP Buffer
+2159233034 ProteinPowder
+2172901270 AluminiumCoils
+2183144740 BinFullOfBottles
+2222557041 Tulip Snake Sample
+2234829884 CompanyCruiser
+2256688011 MappingDevice
+2258435833 ConfigSyncHolder
+2258487553 HikingBoots
+2270722052 Magic7Ball
+2275085878 BigDoor
+2276166001 Snare Flea Sample
+2292481783 BreakerBox
+2294211125 ClipboardManual
+2307095336 StingrayEnemy
+2334615017 ScavengerInstincts
+2353524689 SpringMan
+2359790209 ShovelItem
+2436186433 MechanicalArms
+2437831202 DogHouse
+2440002440 Fusion Matter
+2452351744 YellowMineDoor
+2453550126 SteelDoor
+2456900357 ExtensionLadderItem
+2470949680 Airhorn
+2498931702 WelcomeMatContainer
+2509686350 DataPC
+2513027068 TelevisionContainer
+2555293264 LockPickerItem
+2561288184 NormalDoor
+2567323647 Long Barrel
+2639144151 KiwiBabyItem
+2661411798 NormalTableContainer
+2698950182 TestAnomaly
+2706592864 Hunter
+2733512605 SteelDoorMapModel
+2744692569 DiyFlashbang
+2754618432 VentEntrance
+2759639499 InverseTeleporter
+2778167162 NetworkBundleManager
+2784234648 ZeddogPlushie
+2787274700 PerfumeBottle
+2813079250 Baby Pacifier
+2825665221 HoarderBug
+2831235556 Clownhorn
+2837059559 Hollow Point
+2851308622 LethalDeals
+2884133127 terminalFlash
+2893114612 Manticoil Sample
+2915516243 EnginePart
+2925526683 PickleJar
+2949085139 Teleporter
+2962178718 HoardingBugEggs
+2964248277 BushWolfEnemy
+2972049550 Maneater Sample
+2982659526 NutcrackerEnemy
+2995307756 DocileLocustBees
+3016010214 MineshaftElevator
+3018959210 PillBottle
+3019038553 LGUStore
+3025586981 PlushiePJManContainer
+3025749745 Rubber Boots
+3036571934 LungApparatusTurnedOff
+3038553182 ComedyMask
+3051401024 RadarBoosterDevice
+3053807618 Mug
+3060733885 ToiletPaperRolls
+3063950988 FancyDoorMapModel
+3074914178 Key
+3103629558 WhoopieCushion
+3115962917 RadMechNestSpawnObject
+3121397996 LithiumBatteries
+3123575941 SeveredFootLOD0
+3153547264 Sigurd
+3164721612 SandWorm
+3238162239 JetpackItem
+3243961054 PumpkinUnlockableContainer
+3261121622 Bullet Resistance
+3298063709 Explosion Resistance
+3299481859 BeltBagItem
+3325713814 Kidnapper Fox Sample
+3327936545 ShotgunShell
+3330146594 TestRoom
+3342949139 RobotToy
+3365062415 Crucifix
+3369713594 Landmine
+3372165991 FancyDoorMapModelGlass
+3382218916 Midas Touch
+3388686820 Pentagram
+3419689129 DressGirl
+3421797719 GarbageLid
+3429983800 Remote
+3433351349 DiscoBallContainer
+3433739795 GiftBox
+3434284969 Effective Bandaids
+3463243169 emoteNetworker
+3484633077 SpikeRoofTrapHazard
+3492274885 Intern
+3499201763 Painting
+3506119446 BathroomDrawers
+3508245293 RedSodaCan
+3523178958 ClayGlasses
+3554477704 gogglesPrefab
+3565211967 RagdollGrabbableObject
+3567956311 Hairdryer
+3569922288 GreenhouseInteractables
+3580151098 ClimbingGloves
+3583454401 GiantKiwi
+3610174872 Cog
+3612841114 EntranceTeleportA
+3678239054 FasterDropPod
+3706709186 SeveredHandLOD0
+3727661730 YieldSign
+3775810923 WeedKillerItem
+3782272570 GlassDoubleDoorsMapModel
+3784684959 CadaverBloomBurstEnemy
+3787087495 SickBeats
+3804394268 TestCapsuleEnemy
+3817036674 BaboonHawkEnemy
+3825119355 CrewExpendable_Note
+3832561472 strongScanner
+3843188805 CrewExpendable_Body
+3854849053 Flowerman
+3871319671 GarageInteractables
+3884775518 SeveredThighLOD0
+3899340458 WeedGeneticManipulation
+3899636605 Quick Hands
+3915035863 ChangableSuit
+3920935616 CashRegisterItem
+3943463324 StickyNoteItem
+3948016949 WoodPikesContainer
+3959212616 PatcherGunItem
+3962754254 Crawler
+3967567463 SleightOfHand
+3974396423 TractionBoots
+4021731023 Eyeless Dog Sample
+4057467679 DoorsHydraulicsBattery
+4063793843 HeartContainer
+4086908256 Toilet
+4100675023 ChemicalJug
+4109926951 LockSmith
+4116046583 PumaEnemy
+4119299708 MicrowaveContainer
+4223888841 ShipHorn
+4269031877 Item Duplicator
+4271059327 Baboon Hawk Sample
+4278433801 QuantumDisruptor
+4279979268 Forest Keeper Sample
+4288067500 Boombox

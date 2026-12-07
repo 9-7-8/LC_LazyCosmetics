@@ -1,0 +1,18 @@
+ENDED (game closed)
+peak commit 5407 MB | lowest free commit on the PC 7004 MB
+probe awake at 20.3 s after the process started
+main menu reached at 39.5 s after the process started
+MoreCompany Awake took 436 ms
+MoreCompany Awake took 436 ms
+MoreCompany Awake took 436 ms
+MoreCompany Awake took 436 ms
+LazyCosmetics Awake took 42 ms
+LazyCosmetics Awake took 42 ms
+LazyCosmetics Awake took 42 ms
+MARK   42.5 s  main menu                    commit 3792 MB | working set 1790 MB | Unity allocated 727 MB | textures 654 MB | bundles open 11 | cosmetics listed 61, with a model in memory 21
+MARK   72.4 s  in orbit, both players       commit 4942 MB | working set 2595 MB | Unity allocated 1012 MB | textures 1232 MB | bundles open 11 | cosmetics listed 61, with a model in memory 24
+PASS in orbit: other player 0 shows their 3 cosmetics (sluka.scrapbaby2, sluka.jevilcollar, sluka.knife): 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+MARK  114.1 s  landed                       commit 5226 MB | working set 2773 MB | Unity allocated 1126 MB | textures 1290 MB | bundles open 11 | cosmetics listed 61, with a model in memory 26
+PASS on the moon: other player 0 shows their 3 cosmetics (sluka.scrapbaby2, sluka.jevilcollar, sluka.knife): 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+PASS dead body of player 1 wears their 3 cosmetics: 3 cosmetics: sluka.scrapbaby2 (model, 116 renderers, on), sluka.jevilcollar (model, 1 renderers, on), sluka.knife (model, 2 renderers, on)
+MARK  164.7 s  after a death                commit 5273 MB | working set 2828 MB | Unity allocated 1153 MB | textures 1290 MB | bundles open 11 | cosmetics listed 61, with a model in memory 26
