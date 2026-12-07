@@ -36,9 +36,20 @@ Checks in every run (with and without the mod): menu preview wears the 3 saved c
 |---|---|---|
 | setting-off (solo, same steps) | "Load cosmetics when worn" off | Log: "Turned off in the settings: MoreCompany loads every cosmetic as usual." All 61 cosmetics loaded with models (as without the mod), all 5 checks PASS, 4220 MB at the menu. |
 
+## Every cosmetic pack at once, 2026-12-07 (one player)
+Profile: a copy of a 254-plugin modpack (Faster Load AssetBundles Patcher removed, so its disk cache could not fill the disk) plus every MoreCompany cosmetic pack on Thunderstore that is not deprecated, NSFW or a modpack: 443 packs, 10,432 `.cosmetics` files, 8.59 GB, 5,407 different cosmetics (many re-uploads share IDs). Same probe steps as above, with the tester's own saved selection (14 cosmetics). PC: 16 GB RAM, 33 GB commit limit.
+
+| Run | Main menu | MoreCompany Awake (+ Lazy Cosmetics) | Commit at menu | Commit in orbit | Commit landed | Peak commit |
+|---|---|---|---|---|---|---|
+| Modpack without the cosmetic packs | 157.6 s | 1.0 s | 10,659 MB | 11,411 MB | 11,605 MB | 12,215 MB |
+| With the packs, **without** Lazy Cosmetics | never: closed at 204 s when the PC was out of memory (16.4 GB, 2,935 of 10,432 files read) | still loading | - | - | - | 16,436 MB |
+| With the packs and Lazy Cosmetics, first launch (list built) | 670.2 s | 1.0 + 509.5 s | 10,569 MB | 11,450 MB | 11,798 MB | 12,491 MB |
+| With the packs and Lazy Cosmetics, next launch | 165.3 s | 0.9 + 4.1 s | 10,273 MB | 11,269 MB | 11,608 MB | 12,324 MB |
+
+All 5,428 cosmetics listed in the menu; 21 with a model in memory at the menu, 33-43 after trying on 10. The 14 saved cosmetics were worn by the menu figure, the player, a Masked and the dead body; one (`magicwesley.EvilEyes`) has no mesh renderer, so the probe's mesh check counted it as missing although it loaded. List and icon cache: 194 MB. No new errors on the next launch; on the first launch one cosmetic bundle logged a "unity_Lightmaps" texture error while being read (bundle content).
+
 ## Not tested yet
 - Play by two people (multiplayer-test-plan.md row 17).
-- Many cosmetic packs at once (only Sluka-CosmeticMegapack here).
 - Mods that copy MoreCompany's cosmetics without `ApplyCosmetic` (e.g. Boneman's Cosmetics and Scrap Menu, closed source).
 - MoreCompany's in-game (orbit) cosmetics menu.
 - The preloader's safety net when the plugin fails to load (only reasoned about).
