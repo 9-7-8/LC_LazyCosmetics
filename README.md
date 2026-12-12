@@ -26,7 +26,8 @@ Putting a cosmetic on for the first time took 13-36 ms per Sluka cosmetic, 94 ms
 ## 1. What it does
 
 - **At launch:** MoreCompany's scan of every `.cosmetics` file under `BepInEx/plugins` is skipped. Instead, Lazy Cosmetics reads its list (`BepInEx/cache/LazyCosmetics/cosmetics.bin`) and registers one hidden stand-in per cosmetic in MoreCompany's own registry (`CosmeticRegistry.cosmeticInstances`), in MoreCompany's order and with MoreCompany's rules for disabled and duplicate ids. MoreCompany's built-in cosmetics (inside its DLL) load as usual.
-- **The list:** each `.cosmetics` file is recorded by its path under `plugins`, size and last-write time, with every cosmetic in it (id, body slot, prefab name) and a small icon (128 px, DXT-compressed). A file that's new or changed is opened once at launch to fill this in, then fully unloaded. So the first launch after adding or updating cosmetic packs takes about as long as without the mod; every later launch skips the work.
+- **The list:** each `.cosmetics` file is recorded by its path under `plugins`, size, last-write time and a fingerprint (FNV-1a of its size and its first and last 64 KB), with every cosmetic in it (id, body slot, prefab name) and a small icon (128 px, DXT-compressed). A file that's new or changed is opened once at launch to fill this in, then fully unloaded. So the first launch after adding or updating cosmetic packs takes about as long as without the mod; every later launch skips the work.
+- **Ready-made list (0.2.0):** a modpack can ship the list in `BepInEx/config/LazyCosmetics/cosmetics.bin` (modpack exports carry `config/`). A file whose date doesn't match is looked up there (and in the install's own list) by path, size and fingerprint, so the list works on any install: only files that really differ are opened. While files are read, a progress line is logged every 100 files.
 - **On first use:** the first time anything asks MoreCompany to put a cosmetic on (`CosmeticApplication.ApplyCosmetic`), only that cosmetic's prefab is loaded from its file, swapped into the registry, and MoreCompany carries on as normal. Every cosmetic path goes through that one method: the menu's preview figure, your own player, other players (when their list arrives), late joiners, dead bodies, Masked, LethalEmotesAPI's emote model and Crew Expendable's dead crews.
 - **Letting go:** cosmetics only tried on in the menu are let go on the next full scene change (menu to ship, ship to menu), if nobody wears them (not in your selection, not in any player's list, no copy left anywhere). Unity then frees them once nothing refers to them; if another mod still holds one, it simply stays.
 - **Sync is untouched.** MoreCompany syncs cosmetics by id strings; the stand-ins carry the same ids, so players with and without this mod see each other's cosmetics as before. Nothing extra is sent over the network.
@@ -58,7 +59,7 @@ Two DLLs, because MoreCompany scans in its own `Awake`, before any plugin that d
 ### Launch (in order)
 
 1. Find every `.cosmetics` file in MoreCompany's order (subfolders first, then the folder's files; `file.EndsWith(".cosmetics")`).
-2. For each, look it up in the list by relative path + size + `LastWriteTimeUtc` ticks. If it's new or changed: `AssetBundle.LoadFromFile`, load each `.prefab` that has a `CosmeticInstance`, note id/slot/prefab name, copy the icon through a `RenderTexture` into a small `Texture2D`, `Compress` it and keep the raw data; then `Unload(true)`. A file that can't be read this way is loaded the MoreCompany way (`CosmeticRegistry.LoadCosmeticsFromBundle`, `Unload(false)`).
+2. For each, look it up in the list by relative path + size + `LastWriteTimeUtc` ticks. If that misses, compute its fingerprint and look it up in the ready-made list (`config/LazyCosmetics/cosmetics.bin`) and the install's own list by path + size + fingerprint; a match is used as is (its date updated). Otherwise it's new or changed: `AssetBundle.LoadFromFile`, load each `.prefab` that has a `CosmeticInstance`, note id/slot/prefab name, copy the icon through a `RenderTexture` into a small `Texture2D`, `Compress` it and keep the raw data; then `Unload(true)`. A file that can't be read this way is loaded the MoreCompany way (`CosmeticRegistry.LoadCosmeticsFromBundle`, `Unload(false)`).
 3. Save the list if anything changed.
 4. Register: skip ids in MoreCompany's "Disabled Cosmetics" setting and ids already registered (MoreCompany's own log lines), otherwise add a stand-in: an inactive `GameObject` (`HideAndDontSave`, `DontDestroyOnLoad`) with a `CosmeticInstance` holding the id, slot and icon (`LoadRawTextureData`, no CPU copy kept).
 
@@ -107,7 +108,7 @@ Every run so far is one of our own automated checks (a probe plugin or the Modpa
 
 **Not tested yet:** play by two people; a pack with many cosmetic packs at once; mods that copy MoreCompany's cosmetics without `ApplyCosmetic` (e.g. Boneman's Cosmetics and Scrap Menu, closed source); the in-game (orbit) cosmetics menu; the safety net when the plugin fails to load (only reasoned about).
 
-<details><summary>Every test run (9)</summary>
+<details><summary>Every test run (11)</summary>
 
 | Date | Mod version | Game | Players | Other mods | What was done | Result |
 |---|---|---|---|---|---|---|
@@ -120,6 +121,8 @@ Every run so far is one of our own automated checks (a probe plugin or the Modpa
 | 2026-12-06 | 0.1.0 both sides (lan-both) | v81 | 2 copies on one PC (automated) | Test profile | Host, join, land, client dies, Masked, back to orbit | All PASS; 0 differences |
 | 2026-12-06 | 0.1.0 host only (lan-mixed) | v81 | 2 copies on one PC (automated) | Test profile | Same, client without the mod | All PASS; 0 differences |
 | 2026-12-06 | 0.1.0, main setting off (setting-off) | v81 | 1 | Test profile | Same as the solo runs | MoreCompany loaded all 61 itself; all PASS; 4220 MB |
+| 2026-12-11 | 0.2.0, no list | v81 | 1 | Test profile + 266 cosmetic files (Kayo Crew) | Launch, land | 266 files read in 12.6 s, progress logged every 100 |
+| 2026-12-11 | 0.2.0, ready-made list in config/, own list deleted, every file's date changed | v81 | 1 | Same | Launch, land | 266 matched by fingerprint, 0 read, 0.24 s |
 
 </details>
 

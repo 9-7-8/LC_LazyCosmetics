@@ -21,6 +21,7 @@ namespace LazyCosmetics
     {
         public string Path;       // relative to the plugins folder
         public long Size, Ticks;
+        public ulong Print;       // Fingerprint: the same on every install of the same file (Ticks isn't)
         public List<Entry> Entries = new List<Entry>();
     }
 
@@ -30,23 +31,53 @@ namespace LazyCosmetics
     internal static class CosmeticList
     {
         const string Magic = "LAZYCOSMETICS";
-        const int FormatVersion = 1;
+        const int FormatVersion = 2;
 
         internal static string FilePath => System.IO.Path.Combine(BepInEx.Paths.CachePath, "LazyCosmetics", "cosmetics.bin");
 
-        internal static Dictionary<string, FileRecord> Read(int iconSize)
+        /// <summary>A ready-made list shipped with a modpack (in config/, which modpack exports carry): BepInEx/config/LazyCosmetics/cosmetics.bin.
+        /// Its files are matched by path, size and fingerprint, so it works on any install. (Her ask, 2026-12-11: "A ready made list
+        /// would be great, then it only needs to check for changes".)</summary>
+        internal static string ReadyMadePath => System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "LazyCosmetics", "cosmetics.bin");
+
+        /// <summary>A quick fingerprint of a file: FNV-1a over its size and its first and last 64 KB (a few ms per file).</summary>
+        internal static ulong Fingerprint(string path)
+        {
+            const int Chunk = 64 * 1024;
+            ulong h = 14695981039346656037UL;
+            void Mix(byte[] b, int n) { for (int i = 0; i < n; i++) { h ^= b[i]; h *= 1099511628211UL; } }
+            using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, Chunk))
+            {
+                long len = fs.Length;
+                Mix(BitConverter.GetBytes(len), 8);
+                var buf = new byte[Chunk];
+                int n = fs.Read(buf, 0, (int)Math.Min(Chunk, len));
+                Mix(buf, n);
+                if (len > Chunk)
+                {
+                    fs.Seek(Math.Max(Chunk, len - Chunk), SeekOrigin.Begin);
+                    n = fs.Read(buf, 0, Chunk);
+                    Mix(buf, n);
+                }
+            }
+            return h;
+        }
+
+        internal static Dictionary<string, FileRecord> Read(int iconSize) => Read(FilePath, iconSize);
+
+        internal static Dictionary<string, FileRecord> Read(string file, int iconSize)
         {
             var result = new Dictionary<string, FileRecord>(StringComparer.Ordinal);
-            if (!File.Exists(FilePath)) return result;
+            if (!File.Exists(file)) return result;
             try
             {
-                using (var r = new BinaryReader(File.OpenRead(FilePath), Encoding.UTF8))
+                using (var r = new BinaryReader(File.OpenRead(file), Encoding.UTF8))
                 {
                     if (r.ReadString() != Magic || r.ReadInt32() != FormatVersion || r.ReadInt32() != iconSize) return result;
                     int files = r.ReadInt32();
                     for (int i = 0; i < files; i++)
                     {
-                        var f = new FileRecord { Path = r.ReadString(), Size = r.ReadInt64(), Ticks = r.ReadInt64() };
+                        var f = new FileRecord { Path = r.ReadString(), Size = r.ReadInt64(), Ticks = r.ReadInt64(), Print = r.ReadUInt64() };
                         int n = r.ReadInt32();
                         for (int j = 0; j < n; j++)
                         {
@@ -62,7 +93,7 @@ namespace LazyCosmetics
             }
             catch (Exception e)
             {
-                Plugin.Log.LogWarning("The saved list of cosmetics couldn't be read, so every .cosmetics file is read again: " + e.Message);
+                Plugin.Log.LogWarning($"The list of cosmetics in {file} couldn't be read, so it isn't used: " + e.Message);
                 result.Clear();
             }
             return result;
@@ -78,7 +109,7 @@ namespace LazyCosmetics
                 w.Write(Magic); w.Write(FormatVersion); w.Write(iconSize); w.Write(list.Count);
                 foreach (var f in list)
                 {
-                    w.Write(f.Path); w.Write(f.Size); w.Write(f.Ticks); w.Write(f.Entries.Count);
+                    w.Write(f.Path); w.Write(f.Size); w.Write(f.Ticks); w.Write(f.Print); w.Write(f.Entries.Count);
                     foreach (var e in f.Entries)
                     {
                         w.Write(e.Id); w.Write(e.Slot); w.Write(e.Asset); w.Write(e.IconFormat); w.Write(e.IconWidth); w.Write(e.IconHeight);

@@ -16,7 +16,7 @@ namespace LazyCosmetics
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.lazycosmetics", Name = "Lazy Cosmetics", Version = "0.1.0";
+        public const string Guid = "nine78.lazycosmetics", Name = "Lazy Cosmetics", Version = "0.2.0";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, UnloadBrowsed, Rebuild;

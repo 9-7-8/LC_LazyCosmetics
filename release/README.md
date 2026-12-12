@@ -45,7 +45,7 @@ The first time you launch with it, it reads your cosmetic packs once and saves a
 
 ## Good to know
 
-- **The first launch after you add or update cosmetic packs is still slow** (about as slow as without the mod): that's when it reads the packs once to make its list. Every launch after that is the fast one.
+- **The first launch after you add or update cosmetic packs is still slow** (about as slow as without the mod): that's when it reads the packs once to make its list. **Modpack makers:** ship that list (`BepInEx/cache/LazyCosmetics/cosmetics.bin`, copied to `BepInEx/config/LazyCosmetics/cosmetics.bin`) and your players' first launch skips this too: 266 cosmetic files went from 13 s to a quarter of a second in our test. Every launch after that is the fast one.
 - **The first time a cosmetic is worn, it loads then.** Usually you won't notice; a very big cosmetic can cause a short hitch the first time someone puts it on.
 - **Trying cosmetics on in the menu** loads them; the ones you don't keep are let go when you go into a game.
 - **Another mod that copies MoreCompany's cosmetics without MoreCompany's own method** would get an empty copy until the cosmetic is worn once. None of the mods we tested does this.

@@ -43,11 +43,13 @@ namespace LazyCosmetics
             // Phase 1: work out what every file holds, from the list or by reading new and changed files. Nothing is
             // registered yet, so if this fails MoreCompany can still do everything itself.
             var old = CosmeticList.Read(iconSize);
+            var readyMade = CosmeticList.Read(CosmeticList.ReadyMadePath, iconSize);
             var files = new List<string>();
             FindFiles(folder, files);
             records = new Dictionary<string, FileRecord>(StringComparer.Ordinal);
             var plan = new List<(string path, FileRecord record)>();
-            int read = 0, unreadable = 0;
+            int read = 0, unreadable = 0, matched = 0;
+            var toRead = new List<(string path, string rel, FileInfo info, int index)>();
             foreach (var path in files)
             {
                 string rel = Relative(folder, path);
@@ -56,12 +58,37 @@ namespace LazyCosmetics
                 {
                     records[rel] = rec; plan.Add((path, rec)); continue;
                 }
-                rec = ReadFile(path, rel, info);
-                if (rec == null) { unreadable++; plan.Add((path, null)); continue; }
-                read++;
-                records[rel] = rec; plan.Add((path, rec));
+                // not in this install's list (first launch, or the file's date changed): a list with the same file, by fingerprint
+                FileRecord same = null;
+                ulong print = 0;
+                if ((readyMade.TryGetValue(rel, out var rm) && rm.Size == info.Length) || (rec != null && rec.Size == info.Length))
+                {
+                    try { print = CosmeticList.Fingerprint(path); } catch { print = 0; }
+                    if (print != 0 && rm != null && rm.Size == info.Length && rm.Print == print) same = rm;
+                    else if (print != 0 && rec != null && rec.Size == info.Length && rec.Print == print) same = rec;
+                }
+                if (same != null)
+                {
+                    same.Ticks = info.LastWriteTimeUtc.Ticks; matched++;
+                    records[rel] = same; plan.Add((path, same)); continue;
+                }
+                plan.Add((path, null));
+                toRead.Add((path, rel, info, plan.Count - 1));
             }
-            bool changed = read > 0 || old.Count != records.Count || old.Keys.Any(k => !records.ContainsKey(k));
+            if (toRead.Count > 0)
+                Plugin.Log.LogInfo($"Reading {toRead.Count} new or changed .cosmetics files once (of {files.Count}); later launches skip this." +
+                    (readyMade.Count == 0 && old.Count == 0 ? " No ready-made list was found in config/LazyCosmetics." : ""));
+            for (int i = 0; i < toRead.Count; i++)
+            {
+                var (path, rel, info, index) = toRead[i];
+                var rec = ReadFile(path, rel, info);
+                if ((i + 1) % 100 == 0 || i + 1 == toRead.Count)
+                    Plugin.Log.LogInfo($"Reading cosmetics: {i + 1} of {toRead.Count} files ({clock.Elapsed.TotalSeconds:0} s).");
+                if (rec == null) { unreadable++; continue; }
+                read++;
+                records[rel] = rec; plan[index] = (path, rec);
+            }
+            bool changed = read > 0 || matched > 0 || old.Count != records.Count || old.Keys.Any(k => !records.ContainsKey(k));
             if (changed)
             {
                 try { CosmeticList.Write(iconSize, records.Values); }
@@ -85,7 +112,7 @@ namespace LazyCosmetics
                 }
             }
             SceneManager.sceneLoaded += OnSceneLoaded;
-            Plugin.Log.LogInfo($"{files.Count} .cosmetics files: {standIns} cosmetics wait to be worn ({read} new or changed files read" +
+            Plugin.Log.LogInfo($"{files.Count} .cosmetics files: {standIns} cosmetics wait to be worn ({read} new or changed files read, {matched} matched from a list by fingerprint" +
                 (unreadable > 0 ? $", {normal} loaded the usual way" : "") + $") in {clock.ElapsedMilliseconds} ms.");
         }
 
@@ -116,7 +143,7 @@ namespace LazyCosmetics
             {
                 bundle = AssetBundle.LoadFromFile(path);
                 if (bundle == null) throw new Exception("not a bundle Unity can open");
-                var rec = new FileRecord { Path = rel, Size = info.Length, Ticks = info.LastWriteTimeUtc.Ticks };
+                var rec = new FileRecord { Path = rel, Size = info.Length, Ticks = info.LastWriteTimeUtc.Ticks, Print = CosmeticList.Fingerprint(path) };
                 foreach (var name in bundle.GetAllAssetNames())
                 {
                     if (!name.EndsWith(".prefab")) continue;
