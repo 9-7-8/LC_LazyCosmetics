@@ -3,21 +3,23 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>LazyCosmetics.Preloader</AssemblyName>
     <RootNamespace>LazyCosmetics.Preloader</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <!-- no debug file: it would put this PC's folder path inside the DLL -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
+    <GameManaged Condition="'$(GameManaged)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed</GameManaged>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <!-- BepInEx from HomeBase-dev: only read from, never written to -->
-    <Core>$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\HomeBase-dev\BepInEx\core</Core>
+    <Core Condition="'$(Core)' == '' and '$(Profile)' != ''">$(Profile)\BepInEx\core</Core>
+    <Core Condition="'$(Core)' == ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\HomeBase-dev\BepInEx\core</Core>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="BepInEx"><HintPath>$(Core)\BepInEx.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(Core)\0Harmony.dll</HintPath><Private>false</Private></Reference>
     <!-- UnityEngine is only touched once MoreCompany loads (Unity is ready by then), never in Initialize -->
-    <Reference Include="UnityEngine.CoreModule"><HintPath>C:\Program Files (x86)\Steam\steamapps\common\Lethal Company\Lethal Company_Data\Managed\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManaged)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Mono.Cecil"><HintPath>$(Core)\Mono.Cecil.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
   <!-- this never copies itself into a profile -->

@@ -75,7 +75,8 @@ None of its own. It's client-side: each player's copy only changes how their own
 
 - **Hard:** BepInExPack 5.4.2305, MoreCompany 1.14.0. The parts of MoreCompany it relies on were read from its source (1.14.0, `MainClass.cs`, `Cosmetics/CosmeticRegistry.cs`, `Cosmetics/CosmeticApplication.cs`, `CosmeticPatches.cs`, `ChatPatches.cs`); check them again when MoreCompany updates.
 - **Soft:** LethalConfig (settings menu). No Coroner integration: it adds no way to die.
-- **Other mods:** Crew Expendable reads `cosmeticInstances` (ids and slots, both on the stand-ins) and puts cosmetics on through `ApplyCosmetic`. Suit Tailor only uses MoreCompany's menu screen. LethalEmotesAPI puts your selection on its emote model through `ApplyCosmetic`. A mod that copies `cosmeticInstances[id].gameObject` itself, without `ApplyCosmetic`, would copy an empty stand-in (invisible, harmless) until the cosmetic is first worn.
+- **Other mods:** Crew Expendable reads `cosmeticInstances` (ids and slots, both on the stand-ins) and puts cosmetics on through `ApplyCosmetic`. Suit Tailor only uses MoreCompany's menu screen. LethalEmotesAPI puts your selection on its emote model through `ApplyCosmetic`. A mod that copies `cosmeticInstances[id].gameObject` itself, without `ApplyCosmetic`, would copy an empty stand-in (invisible, harmless) until the cosmetic is first worn. Such a mod should call the public `LazyCosmetics.Api.EnsureLoaded(id)` first (0.2.1); Cosmetics As Scrap does.
+- **Public API (0.2.1, `src/LazyCosmetics/Api.cs`):** `Api.EnsureLoaded(string cosmeticId)` loads the real model if only the stand-in is in the registry (false: couldn't be loaded, now treated as not installed); `Api.IsLoaded(string cosmeticId)` says whether the registry holds the real model now. Main thread only. The names won't change.
 
 ## 3. Patched methods
 

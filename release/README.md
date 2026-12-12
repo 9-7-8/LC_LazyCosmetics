@@ -69,7 +69,9 @@ Tested on Lethal Company v81 with MoreCompany 1.14.0, our Core essentials set, a
 
 ## Works with
 
-MoreCompany 1.14.0 (required), LethalConfig, LethalEmotesAPI, Suit Tailor, Crew Expendable, Faster Load AssetBundles Patcher, BaconMemory. Source and developer notes: [GitHub](https://github.com/9-7-8/LC_LazyCosmetics).
+MoreCompany 1.14.0 (required), LethalConfig, LethalEmotesAPI, Suit Tailor, Crew Expendable, Faster Load AssetBundles Patcher, BaconMemory, Cosmetics As Scrap. Source and developer notes: [GitHub](https://github.com/9-7-8/LC_LazyCosmetics).
+
+**For mod makers:** if your mod copies a cosmetic out of `CosmeticRegistry.cosmeticInstances` itself (not through `ApplyCosmetic`), call `LazyCosmetics.Api.EnsureLoaded(id)` first, or you copy an empty stand-in. `Api.IsLoaded(id)` tells you whether the real model is in place.
 
 ## Making a video?
 

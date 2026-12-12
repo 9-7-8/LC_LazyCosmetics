@@ -225,6 +225,13 @@ namespace LazyCosmetics
 
         // ------------------------------------------------------------------ first use
 
+        /// <summary>True if the registry holds a real cosmetic for this id (not one of our stand-ins).</summary>
+        internal static bool IsLoaded(string id)
+        {
+            if (id == null || !Registry.TryGetValue(id, out var current) || current == null) return false;
+            return !(slots.TryGetValue(id, out var s) && current == s.StandIn);
+        }
+
         /// <summary>True if MoreCompany may go on with this id (the real cosmetic is in place, or it isn't one of ours).</summary>
         internal static bool EnsureLoaded(string id)
         {
