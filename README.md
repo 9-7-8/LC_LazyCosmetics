@@ -124,6 +124,7 @@ Every run so far is one of our own automated checks (a probe plugin or the Modpa
 | 2026-12-06 | 0.1.0, main setting off (setting-off) | v81 | 1 | Test profile | Same as the solo runs | MoreCompany loaded all 61 itself; all PASS; 4220 MB |
 | 2026-12-11 | 0.2.0, no list | v81 | 1 | Test profile + 266 cosmetic files (Kayo Crew) | Launch, land | 266 files read in 12.6 s, progress logged every 100 |
 | 2026-12-11 | 0.2.0, ready-made list in config/, own list deleted, every file's date changed | v81 | 1 | Same | Launch, land | 266 matched by fingerprint, 0 read, 0.24 s |
+| 2026-12-12 | 0.2.1 with Cosmetics As Scrap 0.1.1 | v81 | 1 | Test profile + 2 cosmetic packs | Cosmetics As Scrap's self-test (Experimentation, Gordion) | Its pieces loaded each cosmetic through the public Api.EnsureLoaded on first show; 45/45 PASS, 0 errors from either mod |
 
 </details>
 

@@ -64,6 +64,7 @@ Tested on Lethal Company v81 with MoreCompany 1.14.0, our Core essentials set, a
 | 2026-12-06 | 0.1.0, both copies | 2 game copies on one PC (automated) | Join, land, a player dies, Masked | Both see each other's cosmetics, on the body and the Masked |
 | 2026-12-06 | 0.1.0 on the host only | 2 game copies on one PC (automated) | Same | Same: works with a player who doesn't have it |
 | 2026-12-06 | 0.1.0, main setting off | 1 | Same as the solo runs | MoreCompany loaded everything itself, all checks passed |
+| 2026-12-12 | 0.2.1 with Cosmetics As Scrap 0.1.1 | 1 | Cosmetics As Scrap's self-test | Its pieces loaded their cosmetics through the new public API; all 45 checks passed |
 
 </details>
 

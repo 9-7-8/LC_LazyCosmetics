@@ -1,0 +1,19 @@
+[Info   :LazyCosmetics.Preloader] Skipped MoreCompany's scan of every .cosmetics file; Lazy Cosmetics takes over.
+[Info   :   BepInEx] Loading [Lazy Cosmetics 0.2.1]
+[Debug  :ainavt.lc.lethalconfig] Registered config "Lazy Cosmetics/General/Load cosmetics when worn"
+[Debug  :ainavt.lc.lethalconfig] Registered config "Lazy Cosmetics/General/Forget cosmetics only looked at"
+[Debug  :ainavt.lc.lethalconfig] Registered config "Lazy Cosmetics/Cache/Icon size"
+[Debug  :ainavt.lc.lethalconfig] Registered config "Lazy Cosmetics/Cache/Rebuild list on next launch"
+[Info   :Lazy Cosmetics] Reading 115 new or changed .cosmetics files once (of 115); later launches skip this. No ready-made list was found in config/LazyCosmetics.
+[Info   :Lazy Cosmetics] Reading cosmetics: 100 of 115 files (4 s).
+[Info   :Lazy Cosmetics] Reading cosmetics: 115 of 115 files (5 s).
+[Info   :Lazy Cosmetics] 115 .cosmetics files: 115 cosmetics wait to be worn (115 new or changed files read, 0 matched from a list by fingerprint) in 5001 ms.
+[Debug  :ainavt.lc.lethalconfig] nine78.lazycosmetics : Lazy Cosmetics : 0.2.1
+[Info   :Cosmetics As Scrap] Lazy Cosmetics 0.2.1 found (its public Api); pieces load their cosmetic's model on first show.
+[Info   :Lazy Cosmetics] Loaded atomic.stocking on first use (33 ms).
+[Info   :Lazy Cosmetics] Loaded atomic.ultrakill_wings on first use (32 ms).
+[Info   :Lazy Cosmetics] Loaded atomic.santa_hat_blue on first use (28 ms).
+[Info   :Lazy Cosmetics] Loaded atomic.flowermanchest on first use (74 ms).
+[Info   :Lazy Cosmetics] Loaded JFLR.AnimalMaskTiger on first use (174 ms).
+[Info   :Lazy Cosmetics] Loaded JFLR.Ushanka on first use (180 ms).
+[Info   :Lazy Cosmetics] Let go of 6 cosmetics only looked at; 0 still loaded.
