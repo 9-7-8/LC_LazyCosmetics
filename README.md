@@ -46,9 +46,9 @@ In LethalConfig in game, or `BepInEx/config/nine78.lazycosmetics.cfg`.
 
 ## Install
 
-Download the zip from [Releases](https://github.com/9-7-8/LC_LazyCosmetics/releases) and import it in your mod manager, or copy its  folder into your profile. There are two DLLs: one in  and one in .
+Download the zip from [Releases](https://github.com/9-7-8/LC_LazyCosmetics/releases) and import it in your mod manager, or copy its `BepInEx` folder into your profile. There are two DLLs: one in `BepInEx/patchers/LazyCosmetics/` and one in `BepInEx/plugins/LazyCosmetics/`.
 
-To undo everything, remove the mod (both DLLs) and delete .
+To undo everything, remove the mod (both DLLs) and delete `BepInEx/cache/LazyCosmetics`.
 
 ## Known limits
 
