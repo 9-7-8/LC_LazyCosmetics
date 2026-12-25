@@ -69,20 +69,20 @@ namespace LazyCosmetics
         internal static string FilePath => System.IO.Path.Combine(BepInEx.Paths.CachePath, "LazyCosmetics", "cosmetics.bin");
 
         /// <summary>A ready-made list shipped with a modpack (in config/, which modpack exports carry): BepInEx/config/LazyCosmetics/cosmetics.bin.
-        /// Its files are matched by path, size and fingerprint, so it works on any install. (Her ask, 2026-12-11: "A ready made list
-        /// would be great, then it only needs to check for changes".)</summary>
+        /// Its files are matched by path, size and fingerprint, so it works on any install and only changed files are opened.</summary>
         internal static string ReadyMadePath => System.IO.Path.Combine(BepInEx.Paths.ConfigPath, "LazyCosmetics", "cosmetics.bin");
 
         /// <summary>A quick fingerprint of a file: FNV-1a over its size and its first and last 64 KB (a few ms per file).</summary>
         internal static ulong Fingerprint(string path)
         {
             const int Chunk = 64 * 1024;
-            ulong h = 14695981039346656037UL;
-            void Mix(byte[] b, int n) { for (int i = 0; i < n; i++) { h ^= b[i]; h *= 1099511628211UL; } }
+            const ulong FnvOffset = 14695981039346656037UL, FnvPrime = 1099511628211UL;   // 64-bit FNV-1a
+            ulong h = FnvOffset;
+            void Mix(byte[] b, int n) { for (int i = 0; i < n; i++) { h ^= b[i]; h *= FnvPrime; } }
             using (var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, Chunk))
             {
                 long len = fs.Length;
-                Mix(BitConverter.GetBytes(len), 8);
+                Mix(BitConverter.GetBytes(len), sizeof(long));
                 var buf = new byte[Chunk];
                 int n = fs.Read(buf, 0, (int)Math.Min(Chunk, len));
                 Mix(buf, n);
@@ -174,7 +174,8 @@ namespace LazyCosmetics
 
         internal static void Delete()
         {
-            try { if (File.Exists(FilePath)) File.Delete(FilePath); } catch { }
+            try { if (File.Exists(FilePath)) File.Delete(FilePath); }
+            catch { }   // a list that stays behind is only read again; it is checked against the files every launch
         }
     }
 }

@@ -32,6 +32,10 @@ namespace LazyCosmetics
         static int iconSize;
         static Texture2D blank;
 
+        const string CosmeticsExtension = ".cosmetics";
+        const int ProgressEvery = 100;   // files between two progress lines in the log while new files are read
+        const int BlankSize = 4;         // pixels each way of the see-through placeholder icon
+
         /// <summary>True once every cosmetic has its own icon texture for the whole session (the setting is off, or the
         /// menu couldn't be given its icons the lazy way).</summary>
         internal static bool IconsKept { get; private set; }
@@ -43,7 +47,7 @@ namespace LazyCosmetics
         internal static void Start(string folder)
         {
             var clock = Stopwatch.StartNew();
-            iconSize = Math.Max(32, Math.Min(512, Plugin.IconSize.Value)) / 4 * 4;   // block-compressed icons need a multiple of 4
+            iconSize = Math.Max(Plugin.MinIconSize, Math.Min(Plugin.MaxIconSize, Plugin.IconSize.Value)) / 4 * 4;   // block-compressed icons need a multiple of 4
             if (Plugin.Rebuild.Value) { CosmeticList.Delete(); Plugin.Rebuild.Value = false; Plugin.Log.LogInfo("Rebuilding the list of cosmetics, as asked."); }
 
             // Phase 1: work out what every file holds, from the list or by reading new and changed files. Nothing is
@@ -70,7 +74,8 @@ namespace LazyCosmetics
                 ulong print = 0;
                 if ((readyMade.TryGetValue(rel, out var rm) && rm.Size == info.Length) || (rec != null && rec.Size == info.Length))
                 {
-                    try { print = CosmeticList.Fingerprint(path); } catch { print = 0; }
+                    try { print = CosmeticList.Fingerprint(path); }
+                    catch { print = 0; }   // can't be fingerprinted: no match, so the file is read below, which reports what is wrong with it
                     if (print != 0 && rm != null && rm.Size == info.Length && rm.Print == print) same = rm;
                     else if (print != 0 && rec != null && rec.Size == info.Length && rec.Print == print) same = rec;
                 }
@@ -89,7 +94,7 @@ namespace LazyCosmetics
             {
                 var (path, rel, info, index) = toRead[i];
                 var rec = ReadFile(path, rel, info);
-                if ((i + 1) % 100 == 0 || i + 1 == toRead.Count)
+                if ((i + 1) % ProgressEvery == 0 || i + 1 == toRead.Count)
                     Plugin.Log.LogInfo($"Reading cosmetics: {i + 1} of {toRead.Count} files ({clock.Elapsed.TotalSeconds:0} s).");
                 if (rec == null) { unreadable++; continue; }
                 read++;
@@ -139,7 +144,7 @@ namespace LazyCosmetics
         static void FindFiles(string dir, List<string> into)
         {
             foreach (var sub in Directory.GetDirectories(dir)) FindFiles(sub, into);
-            foreach (var file in Directory.GetFiles(dir)) if (file.EndsWith(".cosmetics")) into.Add(file);
+            foreach (var file in Directory.GetFiles(dir)) if (file.EndsWith(CosmeticsExtension)) into.Add(file);
         }
 
         static string Relative(string folder, string path) =>
@@ -221,8 +226,8 @@ namespace LazyCosmetics
             get
             {
                 if (blank != null) return blank;
-                blank = new Texture2D(4, 4, TextureFormat.RGBA32, false, false) { name = "LazyCosmetics icon placeholder", hideFlags = HideFlags.DontUnloadUnusedAsset };
-                blank.SetPixels32(new Color32[16]);
+                blank = new Texture2D(BlankSize, BlankSize, TextureFormat.RGBA32, false, false) { name = "LazyCosmetics icon placeholder", hideFlags = HideFlags.DontUnloadUnusedAsset };
+                blank.SetPixels32(new Color32[BlankSize * BlankSize]);
                 blank.Apply(false, true);
                 return blank;
             }
@@ -252,7 +257,8 @@ namespace LazyCosmetics
             }
         }
 
-        /// <summary>Gives every cosmetic its own icon texture for the rest of the session, as before 0.2.2.</summary>
+        /// <summary>Gives every cosmetic its own icon texture for the rest of the session (the setting is off, or the
+        /// menu isn't laid out as expected).</summary>
         internal static void KeepIcons()
         {
             if (IconsKept) return;
@@ -345,7 +351,7 @@ namespace LazyCosmetics
             records.Remove(relFile);
             foreach (var e in gone.Entries) e.IconFile = null;   // the rewritten list no longer holds their icons
             try { CosmeticList.Write(iconSize, records.Values); }
-            catch { CosmeticList.Delete(); }
+            catch { CosmeticList.Delete(); }   // a list that can't be rewritten is dropped: everything is read again next launch
         }
 
         // ------------------------------------------------------------------ letting go

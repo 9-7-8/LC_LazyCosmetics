@@ -30,6 +30,13 @@ namespace LazyCosmetics.Preloader
         static Harmony harmony;
         static bool patched;
 
+        const string PluginDll = "LazyCosmetics.dll";
+        const string MoreCompanyAssembly = "MoreCompany", MoreCompanyMain = "MoreCompany.MainClass";
+
+        /// <summary>MoreCompany's RecursiveCosmeticLoad(string) on its main class, or null if this version has none.</summary>
+        static MethodInfo FindScan(Type main) =>
+            main?.GetMethod("RecursiveCosmeticLoad", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(string) }, null);
+
         public static void Initialize()
         {
             try
@@ -45,21 +52,21 @@ namespace LazyCosmetics.Preloader
 
         static bool PluginInstalled()
         {
-            try { return Directory.GetFiles(Paths.PluginPath, "LazyCosmetics.dll", SearchOption.AllDirectories).Length > 0; }
-            catch { return false; }
+            try { return Directory.GetFiles(Paths.PluginPath, PluginDll, SearchOption.AllDirectories).Length > 0; }
+            catch { return false; }   // plugins folder can't be listed: stay out of the way
         }
 
         static void OnAssemblyLoad(object sender, AssemblyLoadEventArgs args)
         {
             if (patched) return;
             string name;
-            try { name = args.LoadedAssembly.GetName().Name; } catch { return; }
-            if (name != "MoreCompany") return;
+            try { name = args.LoadedAssembly.GetName().Name; }
+            catch { return; }   // an assembly with no readable name isn't MoreCompany
+            if (name != MoreCompanyAssembly) return;
             patched = true;
             try
             {
-                var main = args.LoadedAssembly.GetType("MoreCompany.MainClass", false);
-                var scan = main?.GetMethod("RecursiveCosmeticLoad", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(string) }, null);
+                var scan = FindScan(args.LoadedAssembly.GetType(MoreCompanyMain, false));
                 if (scan == null) { Log.LogWarning("This MoreCompany has no RecursiveCosmeticLoad(string): leaving it alone."); return; }
                 harmony.Patch(scan, prefix: new HarmonyMethod(typeof(Patcher), nameof(BeforeScan)));
             }
@@ -80,7 +87,7 @@ namespace LazyCosmetics.Preloader
                 Log.LogInfo("Skipped MoreCompany's scan of every .cosmetics file; Lazy Cosmetics takes over.");
                 return false;
             }
-            catch { return true; }
+            catch { return true; }   // anything wrong here: MoreCompany scans as usual
         }
 
         /// <summary>The safety net: if the scan was skipped but the plugin never took over, run it now.</summary>
@@ -93,7 +100,7 @@ namespace LazyCosmetics.Preloader
                 Log.LogWarning("The Lazy Cosmetics plugin didn't load: MoreCompany loads every cosmetic now, as it normally would.");
                 domain.SetData(Bypass, true);
                 domain.SetData(Handled, true);
-                var scan = skipped[0].GetType().GetMethod("RecursiveCosmeticLoad", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(string) }, null);
+                var scan = FindScan(skipped[0].GetType());
                 scan.Invoke(skipped[0], new[] { skipped[1] });
             }
             catch (Exception e) { Log.LogError("MoreCompany's own cosmetic scan failed: " + e); }

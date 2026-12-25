@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.3
+- Code clean-up; no change in behaviour.
+
 ## 0.2.2
 - Less memory with big cosmetic packs: the icons in MoreCompany's cosmetics menu are now loaded when you open that menu and freed when you close it, not all at launch (about 38 MB with 2,400 cosmetics, and as much again that the game no longer sets aside while starting). They fill in over a moment, top of the list first. New setting "Load icons when the menu opens": turn it off if another mod's cosmetics menu shows empty icons.
 - Cosmetics nobody wears any more (a player who left, something you only tried on) are also let go each time the ship is back in orbit, not only when you return to the main menu.

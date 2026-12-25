@@ -12,11 +12,21 @@ namespace LazyCosmetics
     /// for it. The preloader part (LazyCosmetics.Preloader) has already stopped MoreCompany's own scan by the time this
     /// runs; if anything here goes wrong, that scan is run after all, so cosmetics never go missing.</summary>
     [BepInPlugin(Guid, Name, Version)]
-    [BepInDependency("me.swipez.melonloader.morecompany")]
+    [BepInDependency(MoreCompanyGuid)]
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.lazycosmetics", Name = "Lazy Cosmetics", Version = "0.2.2";
+        public const string Guid = "nine78.lazycosmetics", Name = "Lazy Cosmetics", Version = "0.2.3";
+        const string MoreCompanyGuid = "me.swipez.melonloader.morecompany";
+
+        // Shared with the preloader part through AppDomain data, so neither DLL has to reference the other.
+        const string SkippedKey = "LazyCosmetics.Skipped";   // object[] { MoreCompany's MainClass, the folder it was asked to scan }
+        const string BypassKey = "LazyCosmetics.Bypass";     // true: let MoreCompany's scan run
+        const string HandledKey = "LazyCosmetics.Handled";   // true: this plugin took over
+
+        /// <summary>Limits of the "Icon size" setting, in pixels.</summary>
+        internal const int MinIconSize = 32, MaxIconSize = 512;
+        const int DefaultIconSize = 128;
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, UnloadBrowsed, LazyIcons, Rebuild;
@@ -31,21 +41,21 @@ namespace LazyCosmetics
                 "On: cosmetics nobody wears any more (you only tried them on in the menu, or the player wearing them left) are let go when the game changes scene (menu to ship, ship to menu) and each time the ship is back in orbit, so they don't keep using memory.");
             LazyIcons = Config.Bind("General", "Load icons when the menu opens", true,
                 "On: the icons in MoreCompany's cosmetics menu are read from disk while that menu is on screen and freed when it closes (about 16 KB of memory per cosmetic the rest of the time, 38 MB with 2,400 cosmetics). Off: every icon is loaded at launch and kept, as before 0.2.2; turn it off if another mod's cosmetics menu shows empty icons.");
-            IconSize = Config.Bind("Cache", "Icon size", 128, new ConfigDescription(
+            IconSize = Config.Bind("Cache", "Icon size", DefaultIconSize, new ConfigDescription(
                 "Size in pixels of the cosmetic icons kept on disk and shown in MoreCompany's cosmetics menu. Bigger is sharper and uses more memory. Changing it rebuilds the list of cosmetics on the next launch (one slow start).",
-                new AcceptableValueRange<int>(32, 512)));
+                new AcceptableValueRange<int>(MinIconSize, MaxIconSize)));
             Rebuild = Config.Bind("Cache", "Rebuild list on next launch", false,
                 "On: forget the saved list of cosmetics and read every .cosmetics file again on the next launch (one slow start), then this turns itself off. Only needed if something looks wrong.");
             LethalConfigSupport.TryRegister(Config, "Loads MoreCompany cosmetics only when someone wears them: faster launch and far less memory with big cosmetic packs.", Log,
                 "General/Forget cosmetics only looked at");
 
             var domain = AppDomain.CurrentDomain;
-            if (!(domain.GetData("LazyCosmetics.Skipped") is object[] skipped))
+            if (!(domain.GetData(SkippedKey) is object[] skipped))
             {
                 Log.LogWarning("The preloader part (BepInEx/patchers) isn't installed or didn't run, so MoreCompany loaded every cosmetic itself. Reinstall the mod to fix it.");
                 return;
             }
-            domain.SetData("LazyCosmetics.Handled", true);
+            domain.SetData(HandledKey, true);
             object moreCompany = skipped[0];
             string folder = (string)skipped[1];
 
@@ -66,7 +76,7 @@ namespace LazyCosmetics
         /// <summary>MoreCompany's own scan of every .cosmetics file, exactly as it would have run.</summary>
         internal static void RunMoreCompanyScan(object moreCompany, string folder)
         {
-            AppDomain.CurrentDomain.SetData("LazyCosmetics.Bypass", true);
+            AppDomain.CurrentDomain.SetData(BypassKey, true);
             var scan = moreCompany.GetType().GetMethod("RecursiveCosmeticLoad", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(string) }, null);
             scan.Invoke(moreCompany, new object[] { folder });
         }
