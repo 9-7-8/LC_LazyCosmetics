@@ -13,7 +13,10 @@ namespace LazyCosmetics
         public string Asset;      // the prefab's name inside the bundle
         public int IconFormat;    // UnityEngine.TextureFormat, 0 = no icon
         public int IconWidth, IconHeight;
-        public byte[] Icon;       // raw texture data
+        public byte[] Icon;       // raw texture data: only for an icon just made, until the list is saved
+        public string IconFile;   // otherwise the icon stays on disk: the list file that holds it,
+        public long IconAt;       // where it starts in that file
+        public int IconLength;    // and its size
     }
 
     /// <summary>What one .cosmetics file held when it was last read. Size and last-write time say whether it changed.</summary>
@@ -25,9 +28,39 @@ namespace LazyCosmetics
         public List<Entry> Entries = new List<Entry>();
     }
 
+    /// <summary>Reads icons back from the list files that hold them. Open it for one batch of icons and dispose it
+    /// before the list is written again: it keeps each file it read from open.</summary>
+    internal sealed class IconReader : IDisposable
+    {
+        readonly Dictionary<string, FileStream> files = new Dictionary<string, FileStream>(StringComparer.Ordinal);
+        readonly Dictionary<int, byte[]> buffers = new Dictionary<int, byte[]>();
+
+        /// <summary>The icon's raw texture data, or null if the cosmetic has none. The array is used again by the
+        /// next call for an icon of the same size, so use it before then.</summary>
+        internal byte[] Read(Entry e)
+        {
+            if (e.Icon != null) return e.Icon;
+            if (e.IconFile == null || e.IconLength <= 0) return null;
+            if (!files.TryGetValue(e.IconFile, out var file))
+                files[e.IconFile] = file = new FileStream(e.IconFile, FileMode.Open, FileAccess.Read, FileShare.Read, 64 * 1024);
+            if (!buffers.TryGetValue(e.IconLength, out var data)) buffers[e.IconLength] = data = new byte[e.IconLength];
+            file.Seek(e.IconAt, SeekOrigin.Begin);
+            for (int got = 0, n; got < data.Length; got += n)
+                if ((n = file.Read(data, got, data.Length - got)) <= 0) throw new EndOfStreamException();
+            return data;
+        }
+
+        public void Dispose()
+        {
+            foreach (var file in files.Values) file.Dispose();
+            files.Clear();
+        }
+    }
+
     /// <summary>The list on disk: BepInEx/cache/LazyCosmetics/cosmetics.bin. Read once at launch; written only when a
     /// .cosmetics file was new, changed or gone. A list that is damaged, from another version, or made with another
-    /// icon size is ignored (everything is read again).</summary>
+    /// icon size is ignored (everything is read again). Icons are not read with the list: each entry only notes where
+    /// its icon is (<see cref="IconReader"/> fetches it when it's shown).</summary>
     internal static class CosmeticList
     {
         const string Magic = "LAZYCOSMETICS";
@@ -71,7 +104,8 @@ namespace LazyCosmetics
             if (!File.Exists(file)) return result;
             try
             {
-                using (var r = new BinaryReader(File.OpenRead(file), Encoding.UTF8))
+                using (var stream = File.OpenRead(file))
+                using (var r = new BinaryReader(stream, Encoding.UTF8))
                 {
                     if (r.ReadString() != Magic || r.ReadInt32() != FormatVersion || r.ReadInt32() != iconSize) return result;
                     int files = r.ReadInt32();
@@ -83,8 +117,11 @@ namespace LazyCosmetics
                         {
                             var e = new Entry { Id = r.ReadString(), Slot = r.ReadInt32(), Asset = r.ReadString(), IconFormat = r.ReadInt32(), IconWidth = r.ReadInt32(), IconHeight = r.ReadInt32() };
                             int len = r.ReadInt32();
-                            e.Icon = len > 0 ? r.ReadBytes(len) : null;
-                            if (len > 0 && e.Icon.Length != len) throw new EndOfStreamException();
+                            if (len > 0)
+                            {
+                                e.IconFile = file; e.IconAt = stream.Position; e.IconLength = len;
+                                if (stream.Seek(len, SeekOrigin.Current) > stream.Length) throw new EndOfStreamException();
+                            }
                             f.Entries.Add(e);
                         }
                         result[f.Path] = f;
@@ -99,11 +136,16 @@ namespace LazyCosmetics
             return result;
         }
 
+        /// <summary>Writes the list. Icons that are only on disk are copied across from the list file that holds them
+        /// (the old list or the ready-made one). Afterwards every entry's icon is in the new file and none in memory.</summary>
         internal static void Write(int iconSize, IEnumerable<FileRecord> records)
         {
             string path = FilePath, temp = path + ".tmp";
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
-            using (var w = new BinaryWriter(File.Create(temp), Encoding.UTF8))
+            var placed = new List<(Entry entry, long at, int length)>();
+            using (var icons = new IconReader())
+            using (var stream = File.Create(temp))
+            using (var w = new BinaryWriter(stream, Encoding.UTF8))
             {
                 var list = new List<FileRecord>(records);
                 w.Write(Magic); w.Write(FormatVersion); w.Write(iconSize); w.Write(list.Count);
@@ -113,13 +155,21 @@ namespace LazyCosmetics
                     foreach (var e in f.Entries)
                     {
                         w.Write(e.Id); w.Write(e.Slot); w.Write(e.Asset); w.Write(e.IconFormat); w.Write(e.IconWidth); w.Write(e.IconHeight);
-                        w.Write(e.Icon?.Length ?? 0);
-                        if (e.Icon != null) w.Write(e.Icon);
+                        var icon = icons.Read(e);
+                        w.Write(icon?.Length ?? 0);
+                        if (icon == null) continue;
+                        w.Flush();
+                        placed.Add((e, stream.Position, icon.Length));
+                        w.Write(icon);
                     }
                 }
             }
             if (File.Exists(path)) File.Delete(path);
             File.Move(temp, path);
+            foreach (var (entry, at, length) in placed)
+            {
+                entry.Icon = null; entry.IconFile = path; entry.IconAt = at; entry.IconLength = length;
+            }
         }
 
         internal static void Delete()

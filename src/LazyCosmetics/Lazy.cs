@@ -20,6 +20,7 @@ namespace LazyCosmetics
             public string File;              // full path of its .cosmetics file
             public string RelFile;           // the same, relative to the plugins folder (its key in the list)
             public string Asset;             // the prefab's name in that file
+            public Entry Entry;              // its line in the list (says where its icon is)
             public CosmeticInstance StandIn; // what MoreCompany sees until then
             public CosmeticInstance Real;    // the loaded prefab, while it's loaded
             public bool Failed;
@@ -29,6 +30,11 @@ namespace LazyCosmetics
         static readonly HashSet<string> loaded = new HashSet<string>(StringComparer.Ordinal);
         static Dictionary<string, FileRecord> records;
         static int iconSize;
+        static Texture2D blank;
+
+        /// <summary>True once every cosmetic has its own icon texture for the whole session (the setting is off, or the
+        /// menu couldn't be given its icons the lazy way).</summary>
+        internal static bool IconsKept { get; private set; }
 
         static Dictionary<string, CosmeticInstance> Registry => CosmeticRegistry.cosmeticInstances;
 
@@ -43,7 +49,7 @@ namespace LazyCosmetics
             // Phase 1: work out what every file holds, from the list or by reading new and changed files. Nothing is
             // registered yet, so if this fails MoreCompany can still do everything itself.
             var old = CosmeticList.Read(iconSize);
-            var readyMade = CosmeticList.Read(CosmeticList.ReadyMadePath, iconSize);
+            Dictionary<string, FileRecord> readyMade = null;   // only read if some file isn't in this install's list
             var files = new List<string>();
             FindFiles(folder, files);
             records = new Dictionary<string, FileRecord>(StringComparer.Ordinal);
@@ -59,6 +65,7 @@ namespace LazyCosmetics
                     records[rel] = rec; plan.Add((path, rec)); continue;
                 }
                 // not in this install's list (first launch, or the file's date changed): a list with the same file, by fingerprint
+                if (readyMade == null) readyMade = CosmeticList.Read(CosmeticList.ReadyMadePath, iconSize);
                 FileRecord same = null;
                 ulong print = 0;
                 if ((readyMade.TryGetValue(rel, out var rm) && rm.Size == info.Length) || (rec != null && rec.Size == info.Length))
@@ -106,12 +113,14 @@ namespace LazyCosmetics
                     if (disabled.Contains(e.Id)) { Plugin.Log.LogInfo($"Skipped cosmetic: {e.Id}, bundle: {path}, reason: disabled"); continue; }
                     if (Registry.ContainsKey(e.Id)) { Plugin.Log.LogWarning($"Skipped cosmetic: {e.Id}, bundle: {path}, reason: duplicate id"); continue; }
                     var standIn = MakeStandIn(e);
-                    slots[e.Id] = new Slot { File = path, RelFile = rec.Path, Asset = e.Asset, StandIn = standIn };
+                    slots[e.Id] = new Slot { File = path, RelFile = rec.Path, Asset = e.Asset, Entry = e, StandIn = standIn };
                     Registry.Add(e.Id, standIn);
                     standIns++;
                 }
             }
+            if (!Plugin.LazyIcons.Value) KeepIcons();
             SceneManager.sceneLoaded += OnSceneLoaded;
+            SceneManager.sceneUnloaded += OnSceneUnloaded;
             Plugin.Log.LogInfo($"{files.Count} .cosmetics files: {standIns} cosmetics wait to be worn ({read} new or changed files read, {matched} matched from a list by fingerprint" +
                 (unreadable > 0 ? $", {normal} loaded the usual way" : "") + $") in {clock.ElapsedMilliseconds} ms.");
         }
@@ -120,6 +129,7 @@ namespace LazyCosmetics
         internal static void Abandon()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneUnloaded -= OnSceneUnloaded;
             foreach (var kv in slots)
                 if (Registry.TryGetValue(kv.Key, out var c) && c == kv.Value.StandIn) Registry.Remove(kv.Key);
             slots.Clear();
@@ -199,19 +209,76 @@ namespace LazyCosmetics
             var ci = go.AddComponent<CosmeticInstance>();
             ci.cosmeticId = e.Id;
             ci.cosmeticType = (CosmeticType)e.Slot;
-            if (e.Icon != null)
-            {
-                try
-                {
-                    var tex = new Texture2D(e.IconWidth, e.IconHeight, (TextureFormat)e.IconFormat, false, false) { name = "LazyCosmetics icon " + e.Id };
-                    tex.LoadRawTextureData(e.Icon);
-                    tex.Apply(false, true);   // keeps no copy in normal memory
-                    tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
-                    ci.icon = tex;
-                }
-                catch (Exception x) { Plugin.Log.LogDebug($"No icon for {e.Id}: {x.Message}"); }
-            }
+            ci.icon = Blank;   // the real icon is made when the cosmetics menu shows it (MenuIcons)
             return ci;
+        }
+
+        // ------------------------------------------------------------------ icons
+
+        /// <summary>One small see-through texture that stands for every icon that isn't on screen.</summary>
+        internal static Texture2D Blank
+        {
+            get
+            {
+                if (blank != null) return blank;
+                blank = new Texture2D(4, 4, TextureFormat.RGBA32, false, false) { name = "LazyCosmetics icon placeholder", hideFlags = HideFlags.DontUnloadUnusedAsset };
+                blank.SetPixels32(new Color32[16]);
+                blank.Apply(false, true);
+                return blank;
+            }
+        }
+
+        /// <summary>The list entry of a cosmetic this mod stands in for, or null (MoreCompany's own, or one it loaded itself).</summary>
+        internal static Entry EntryOf(string id) => id != null && slots.TryGetValue(id, out var s) ? s.Entry : null;
+
+        /// <summary>A new texture with this cosmetic's small icon, read from the list on disk. Null if it has none.
+        /// Whoever asks destroys it. Throws if the list file can't be read.</summary>
+        internal static Texture2D MakeIcon(Entry e, IconReader icons)
+        {
+            var data = icons.Read(e);
+            if (data == null) return null;
+            var tex = new Texture2D(e.IconWidth, e.IconHeight, (TextureFormat)e.IconFormat, false, false) { name = "LazyCosmetics icon " + e.Id };
+            try
+            {
+                tex.LoadRawTextureData(data);
+                tex.Apply(false, true);   // keeps no copy in normal memory
+                return tex;
+            }
+            catch (Exception x)
+            {
+                Object.Destroy(tex);
+                Plugin.Log.LogDebug($"No icon for {e.Id}: {x.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>Gives every cosmetic its own icon texture for the rest of the session, as before 0.2.2.</summary>
+        internal static void KeepIcons()
+        {
+            if (IconsKept) return;
+            IconsKept = true;
+            try
+            {
+                using (var icons = new IconReader())
+                    foreach (var s in slots.Values)
+                    {
+                        var tex = MakeIcon(s.Entry, icons);
+                        if (tex == null) continue;
+                        tex.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                        s.StandIn.icon = tex;
+                        if (s.Real != null) s.Real.icon = tex;
+                    }
+            }
+            catch (Exception e) { Plugin.Log.LogWarning("Couldn't read the cosmetics' icons from the list (the menu shows empty squares): " + e.Message); }
+        }
+
+        /// <summary>For <see cref="Api.CreateIcon"/>.</summary>
+        internal static Texture2D CreateIcon(string id)
+        {
+            var e = EntryOf(id);
+            if (e == null) return null;
+            try { using (var icons = new IconReader()) return MakeIcon(e, icons); }
+            catch (Exception x) { Plugin.Log.LogDebug($"No icon for {id}: {x.Message}"); return null; }
         }
 
         /// <summary>MoreCompany's own handling of one file, for a file this mod couldn't read.</summary>
@@ -274,18 +341,29 @@ namespace LazyCosmetics
 
         static void Forget(string relFile)
         {
-            try { if (records != null && records.Remove(relFile)) CosmeticList.Write(iconSize, records.Values); }
+            if (records == null || !records.TryGetValue(relFile, out var gone)) return;
+            records.Remove(relFile);
+            foreach (var e in gone.Entries) e.IconFile = null;   // the rewritten list no longer holds their icons
+            try { CosmeticList.Write(iconSize, records.Values); }
             catch { CosmeticList.Delete(); }
         }
 
         // ------------------------------------------------------------------ letting go
 
-        /// <summary>After a full scene change (menu to ship, ship to menu), lets go of cosmetics that were only looked at:
-        /// not selected, not in anyone's list, and with no copy left anywhere. Unity frees them once nothing refers to them;
-        /// if some other mod still holds one, it simply stays.</summary>
+        /// <summary>A full scene change (menu to ship, ship to menu).</summary>
         static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (mode != LoadSceneMode.Single || loaded.Count == 0 || !Plugin.UnloadBrowsed.Value) return;
+            if (mode == LoadSceneMode.Single) LetGo();
+        }
+
+        /// <summary>A moon was unloaded: the ship is back in orbit.</summary>
+        static void OnSceneUnloaded(Scene scene) => LetGo();
+
+        /// <summary>Lets go of cosmetics that nobody wears any more: not selected, not in anyone's list, and with no copy
+        /// left anywhere. Unity frees them once nothing refers to them; if some other mod still holds one, it simply stays.</summary>
+        static void LetGo()
+        {
+            if (loaded.Count == 0 || !Plugin.UnloadBrowsed.Value) return;
             try
             {
                 var keep = new HashSet<string>(CosmeticRegistry.locallySelectedCosmetics, StringComparer.Ordinal);
@@ -305,7 +383,7 @@ namespace LazyCosmetics
                 if (letGo.Count > 0)
                 {
                     Resources.UnloadUnusedAssets();
-                    Plugin.Log.LogInfo($"Let go of {letGo.Count} cosmetics only looked at; {loaded.Count} still loaded.");
+                    Plugin.Log.LogInfo($"Let go of {letGo.Count} cosmetics nobody wears; {loaded.Count} still loaded.");
                 }
             }
             catch (Exception e) { Plugin.Log.LogWarning("Couldn't let go of browsed cosmetics (they just stay loaded): " + e.Message); }

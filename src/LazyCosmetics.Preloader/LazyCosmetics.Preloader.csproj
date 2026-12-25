@@ -3,7 +3,7 @@
     <TargetFramework>netstandard2.1</TargetFramework>
     <AssemblyName>LazyCosmetics.Preloader</AssemblyName>
     <RootNamespace>LazyCosmetics.Preloader</RootNamespace>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
     <!-- no debug file: it would put this PC's folder path inside the DLL -->
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>

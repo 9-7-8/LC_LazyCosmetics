@@ -16,10 +16,10 @@ namespace LazyCosmetics
     [BepInDependency(LethalConfigSupport.Guid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
-        public const string Guid = "nine78.lazycosmetics", Name = "Lazy Cosmetics", Version = "0.2.1";
+        public const string Guid = "nine78.lazycosmetics", Name = "Lazy Cosmetics", Version = "0.2.2";
 
         internal static ManualLogSource Log;
-        internal static ConfigEntry<bool> Enabled, UnloadBrowsed, Rebuild;
+        internal static ConfigEntry<bool> Enabled, UnloadBrowsed, LazyIcons, Rebuild;
         internal static ConfigEntry<int> IconSize;
 
         void Awake()
@@ -28,7 +28,9 @@ namespace LazyCosmetics
             Enabled = Config.Bind("General", "Load cosmetics when worn", true,
                 "On: MoreCompany's cosmetics load the first time someone wears or previews one, not all at launch. Faster start, much less memory with big cosmetic packs. Off: MoreCompany loads every cosmetic at launch, as it normally does.");
             UnloadBrowsed = Config.Bind("General", "Forget cosmetics only looked at", true,
-                "On: cosmetics you only tried on in the menu (not wearing, and nobody in the lobby wearing them) are let go when the game changes scene (menu to ship, ship to menu), so browsing doesn't keep using memory.");
+                "On: cosmetics nobody wears any more (you only tried them on in the menu, or the player wearing them left) are let go when the game changes scene (menu to ship, ship to menu) and each time the ship is back in orbit, so they don't keep using memory.");
+            LazyIcons = Config.Bind("General", "Load icons when the menu opens", true,
+                "On: the icons in MoreCompany's cosmetics menu are read from disk while that menu is on screen and freed when it closes (about 16 KB of memory per cosmetic the rest of the time, 38 MB with 2,400 cosmetics). Off: every icon is loaded at launch and kept, as before 0.2.2; turn it off if another mod's cosmetics menu shows empty icons.");
             IconSize = Config.Bind("Cache", "Icon size", 128, new ConfigDescription(
                 "Size in pixels of the cosmetic icons kept on disk and shown in MoreCompany's cosmetics menu. Bigger is sharper and uses more memory. Changing it rebuilds the list of cosmetics on the next launch (one slow start).",
                 new AcceptableValueRange<int>(32, 512)));
@@ -83,5 +85,11 @@ namespace LazyCosmetics
             __result = false;   // couldn't be loaded: treated as not installed
             return false;
         }
+
+        /// <summary>MoreCompany has just rebuilt its menu's buttons (main menu, pause menu, or another mod asked).
+        /// First, so that a mod that sorts the buttons afterwards finds them already matched to their cosmetics.</summary>
+        [HarmonyPatch(typeof(MoreCompany.Cosmetics.CosmeticRegistry), nameof(MoreCompany.Cosmetics.CosmeticRegistry.PopulateCosmetics))]
+        [HarmonyPostfix, HarmonyPriority(Priority.First)]
+        static void AfterPopulate() => MenuIcons.Attach();
     }
 }

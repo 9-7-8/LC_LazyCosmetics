@@ -12,12 +12,13 @@ A Lethal Company mod by the user (queue item 5ga, 2026-12-06; her words: "Build 
 ## How it works
 1. The preloader patcher hooks `AppDomain.AssemblyLoad`; when MoreCompany.dll loads it puts a Harmony prefix on `MoreCompany.MainClass.RecursiveCosmeticLoad(string)` that skips the first call and remembers it (AppDomain data `LazyCosmetics.Skipped`). Nothing is patched if `LazyCosmetics.dll` isn't in plugins.
 2. The plugin (hard dependency on MoreCompany, so it runs right after it) reads `BepInEx/cache/LazyCosmetics/cosmetics.bin`. Files are keyed by path under plugins + size + last-write time; new or changed files are opened once (ids, slot, prefab name, icon shrunk to 128 px and DXT-compressed), then unloaded with `Unload(true)`.
-3. It registers one hidden, inactive stand-in `CosmeticInstance` per cosmetic in `CosmeticRegistry.cosmeticInstances`, in MoreCompany's order and with its disabled/duplicate rules.
+3. It registers one hidden, inactive stand-in `CosmeticInstance` per cosmetic in `CosmeticRegistry.cosmeticInstances`, in MoreCompany's order and with its disabled/duplicate rules. Every stand-in's `icon` is one shared blank texture; the list is read as a stream and the icons stay on disk (0.2.2).
 4. A prefix on `CosmeticApplication.ApplyCosmetic` loads the real prefab (only that one asset) the first time it's asked for, swaps it into the registry, and gives it the small icon.
-5. On a full scene change (menu to ship, ship to menu) cosmetics that were only looked at are let go: not selected, not in `MainClass.playerIdsAndCosmetics`, no live copy. Unity frees them when nothing refers to them.
-6. Fallbacks: setting off, or any error at launch: MoreCompany's own scan runs. The plugin never loads: the preloader runs MoreCompany's scan at the end of `Chainloader.Start`. A file it can't read: loaded the MoreCompany way. A cosmetic that fails to load later: treated as not installed, and its file is read again next launch.
+5. A postfix on `CosmeticRegistry.PopulateCosmetics` pairs the menu's buttons with their cosmetics; `MenuIcons` (a component on the button list) makes the icons while the list is on screen and destroys them when it's hidden (0.2.2; setting "Load icons when the menu opens").
+6. On a full scene change (menu to ship, ship to menu) and when a moon unloads (0.2.2) cosmetics nobody wears are let go: not selected, not in `MainClass.playerIdsAndCosmetics`, no live copy. Unity frees them when nothing refers to them.
+7. Fallbacks: setting off, or any error at launch: MoreCompany's own scan runs. The plugin never loads: the preloader runs MoreCompany's scan at the end of `Chainloader.Start`. A file it can't read: loaded the MoreCompany way. A cosmetic that fails to load later: treated as not installed, and its file is read again next launch.
 
-Check again when MoreCompany updates: `MainClass.Awake`/`RecursiveCosmeticLoad`, `CosmeticRegistry.LoadCosmeticsFromBundle`, `CosmeticApplication.ApplyCosmetic` (source in `../mod-research/morecompany/src`).
+Check again when MoreCompany updates: `MainClass.Awake`/`RecursiveCosmeticLoad`, `CosmeticRegistry.LoadCosmeticsFromBundle`, `CosmeticRegistry.PopulateCosmetics` (one button per registry entry, in order, `Icon` child with a `RawImage`), `CosmeticApplication.ApplyCosmetic` (source in `../mod-research/morecompany/src`).
 
 ## Map
 | Path | What |
@@ -25,6 +26,7 @@ Check again when MoreCompany updates: `MainClass.Awake`/`RecursiveCosmeticLoad`,
 | `src/LazyCosmetics.Preloader/Patcher.cs` | Skips MoreCompany's scan; safety net after all plugins load |
 | `src/LazyCosmetics/Plugin.cs` | Settings, fallback, the ApplyCosmetic prefix |
 | `src/LazyCosmetics/Lazy.cs` | The list, stand-ins, loading on first use, letting go |
-| `src/LazyCosmetics/CosmeticList.cs` | The list file on disk |
+| `src/LazyCosmetics/CosmeticList.cs` | The list file on disk; `IconReader` reads single icons back from it |
+| `src/LazyCosmetics/MenuIcons.cs` | The menu's icons, made while the menu is on screen |
 | `tools/measure.sh`, `tools/probe/`, `tools/probe-patcher/` | Measured solo runs in the `MP-LazyCos` test profile only (never shipped) |
 | `TESTING.md`, `test-logs/` | Results |
